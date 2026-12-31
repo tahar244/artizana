@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ARTIZANA</title>
+<meta name="claude:search" content="Prototype d’ARTIZANA, une marketplace d’artisans et créateurs en français. On parcourt l’accueil et le catalogue, on filtre, on ajoute aux favoris et au panier. Données de démonstration.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Karla:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--v:#244B39;--beige:#F1EBDD;--fond:#FAF9F5;--t:#B96E50;--or:#C4A477;--txt:#22302a;--titre:#244B39;box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--fond:#141c18;--beige:#1f2a24;--txt:#e9e5da;--titre:#d9c19a;color-scheme:dark}}
+:root[data-theme=dark]{--fond:#141c18;--beige:#1f2a24;--txt:#e9e5da;--titre:#d9c19a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--txt);font:16px/1.55 Karla,system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:Fraunces,Georgia,serif;color:var(--titre);line-height:1.15;font-weight:600}h1{font-size:clamp(2rem,6vw,3.8rem);font-weight:400;margin:0 0 20px}h2{margin:44px 0 16px}h3{margin:8px 0 2px;font-size:1.05rem}
+a{color:inherit;text-decoration:none}main,header,footer{max-width:1120px;margin:auto;padding:16px}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.logo{font-size:1.5rem;letter-spacing:.08em}
+input,select{font:inherit;padding:11px 14px;border:1px solid var(--or);border-radius:10px;background:var(--fond);color:var(--txt);min-width:0}
+header input{flex:1;min-width:180px}nav.haut{width:100%;display:flex;gap:18px;flex-wrap:wrap;font-size:.95rem}nav a[aria-current]{color:var(--t);font-weight:700}
+.btn{display:inline-block;font:700 .95rem Karla,sans-serif;padding:12px 20px;border-radius:10px;border:1px solid var(--v);background:var(--v);color:#fff;cursor:pointer;margin:0 8px 8px 0}.btn.alt{background:transparent;color:var(--titre);border-color:var(--or)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;background:var(--beige);border-radius:18px;padding:clamp(20px,5vw,56px)}
+.arche{aspect-ratio:4/5;border-radius:999px 999px 12px 12px;display:grid;place-items:center;border:1px dashed var(--or);outline:8px solid var(--c);outline-offset:-14px;background:var(--c)}
+.arche svg{width:52%;fill:none;stroke:#FAF9F5;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.hero .arche{max-width:330px;width:100%;justify-self:center}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:18px}
+.carte button{margin:6px 4px 0 0;padding:7px 10px;font:inherit;font-size:.85rem;border:1px solid var(--or);background:transparent;color:var(--txt);border-radius:8px;cursor:pointer}.carte button[aria-pressed=true]{background:var(--t);border-color:var(--t);color:#fff}
+.tuile{background:var(--beige);border-radius:12px;padding:16px}
+.filtres{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+footer{border-top:1px solid var(--or);margin-top:56px;font-size:.88rem;padding-bottom:90px}
+nav.bas{display:none}:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}nav.haut{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}nav.bas{display:flex;position:fixed;bottom:0;left:0;right:0;justify-content:space-around;background:var(--beige);padding:12px 4px calc(12px + env(safe-area-inset-bottom,0px));font-size:.85rem}}
+</style></head><body>
+<header><a class="logo" href="#accueil">✿ ARTIZANA</a><input id="q" type="search" placeholder="Chercher un objet, une matière, un pays" aria-label="Recherche"><nav class="haut" id="haut"></nav></header>
+<main id="vue"></main>
+<footer><p><b>Le talent de nos mains, le monde comme marché.</b></p><p>Mentions légales, CGV, confidentialité (RGPD), cookies, signalement (DSA) : textes à rédiger et à faire valider.</p><p>Prototype : artisans, produits et prix fictifs. Les illustrations remplacent les futures photos.</p></footer>
+<nav class="bas" id="bas"></nav>
+<script>
+const I={vase:'M38 15h24M43 15c0 18-20 22-20 42s12 28 27 28 27-8 27-28-20-24-20-42',bijou:'M20 20c0 60 60 60 60 0M50 65l-9 12 9 12 9-12z',sac:'M22 40h56l6 45H16zM36 48V30c0-20 28-20 28 0v18',bois:'M15 55h70c0 36-70 36-70 0M30 45c10-20 30-20 40 0',tissu:'M20 20h60v60H20zM20 40h60M20 60h60M40 20v60M60 20v60',art:'M18 15h64v70H18zM28 70l18-25 12 14 8-9 10 20'};
+const svg=k=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${I[k]}"/></svg>`;
+const P=[['Vase en grès émaillé','Atelier Lune','Portugal','Europe',64,'Céramique et poterie','vase','#B96E50'],
+['Collier en laiton martelé','Awa Créations','Sénégal','Afrique',48,'Bijoux et accessoires','bijou','#244B39'],
+['Cabas en cuir cousu main','Maison Idir','Algérie','Afrique',135,'Cuir et maroquinerie','sac','#8a5a3c'],
+['Coupe en olivier','Bois & Sel','Italie','Europe',39,'Bois et menuiserie','bois','#9b8054'],
+['Plaid tissé','Kofi Weaves','Ghana','Afrique',89,'Décoration et maison','tissu','#a35d43'],
+['Estampe « Collines »','Studio Marit','Pays-Bas','Europe',32,'Art et tableaux','art','#3f6653']];
+const D=[['Grès, émail','H 28 cm, Ø 16 cm',4,'En stock','4 à 7 jours',9,'Couleur de l’émail au choix'],['Laiton','Longueur 45 cm',7,'En stock','6 à 10 jours',6,'Longueur sur demande'],['Cuir, fil ciré','40 × 32 × 14 cm',2,'2 semaines','5 à 9 jours',12,'Initiales gravées'],['Bois d’olivier','Ø 22 cm',9,'En stock','3 à 6 jours',8,'Aucune'],['Coton tissé','130 × 180 cm',3,'3 semaines','7 à 12 jours',14,'Couleurs au choix'],['Papier, encre','30 × 40 cm',20,'En stock','2 à 5 jours',5,'Aucune']];
+const C=['Bijoux et accessoires','Mode et vêtements','Décoration et maison','Art et tableaux','Sculpture','Céramique et poterie','Bois et menuiserie','Cuir et maroquinerie','Artisanat africain','Artisanat européen','Produits personnalisés','Papeterie et créations graphiques','Accessoires et objets créatifs'];
+const fav=new Set,pan=[];let cat='',pays='',max='',art='';
+const $=s=>document.querySelector(s);
+const carte=i=>{const p=P[i];return `<article class="carte"><a href="#produit-${i}"><div class="arche" style="--c:${p[7]}">${svg(p[6])}</div><h3>${p[0]}</h3></a><div>${p[1]}, ${p[2]}</div><b>${p[4]} €</b><br><button data-f="${i}" aria-pressed="${fav.has(i)}">♥ Favori</button><button data-p="${i}">Ajouter au panier</button></article>`};
+const liste=a=>a.length?`<div class="grille">${a.map(carte).join('')}</div>`:'<p class="tuile">Rien ici pour le moment. <a href="#explorer"><u>Explorer les créations</u></a></p>';
+const ids=f=>P.map((p,i)=>i).filter(i=>f(P[i]));
+const cats=()=>`<div class="grille">${C.map(c=>`<a class="tuile" href="#explorer" data-c="${c}">${c}</a>`).join('')}</div>`;
+const artisans=()=>`<div class="grille">${P.map((p,i)=>`<a class="tuile" href="#boutique-${i}"><h3>${p[1]}</h3>${p[2]}</a>`).join('')}</div>`;
+const opt=(a,v,t)=>`<option value="">${t}</option>`+[...new Set(a)].map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
+const match=p=>{const q=$('#q').value.toLowerCase();return(!cat||p[5]==cat||cat=='Artisanat africain'&&p[3]=='Afrique'||cat=='Artisanat européen'&&p[3]=='Europe')&&(!pays||p[2]==pays)&&(!max||p[4]<=max)&&(!art||p[1]==art)&&p.join(' ').toLowerCase().includes(q)};
+const V={
+produit:()=>{const i=n(),p=P[i],d=D[i];return `<section class="hero" style="margin-top:8px"><div><h1>${p[0]}</h1><p><a href="#boutique-${i}"><u>${p[1]}</u></a>, ${p[2]}</p><h2 style="margin:0 0 12px">${p[4]} €</h2><button class="btn" data-p="${i}">Ajouter au panier</button><button class="btn alt" data-b="${i}">Acheter maintenant</button><button class="btn alt" data-f="${i}">${fav.has(i)?'Retirer des favoris':'Ajouter aux favoris'}</button><a class="btn alt" href="#messages">Contacter l’artisan</a></div><div class="arche" style="--c:${p[7]}">${svg(p[6])}</div></section><h2>Détails</h2><div class="grille">${[['Catégorie',p[5]],['Matériaux',d[0]],['Dimensions',d[1]],['Stock',d[2]+' disponible(s)'],['Fabrication',d[3]],['Pays d’origine et d’expédition',p[2]],['Livraison estimée',d[4]],['Frais de livraison',d[5]+' €'],['Personnalisation',d[6]]].map(x=>`<div class="tuile"><b>${x[0]}</b><br>${x[1]}</div>`).join('')}</div><h2>Avis clients</h2><p class="tuile">Aucun avis pour le moment.</p>`},
+boutique:()=>{const i=n(),p=P[i];return `<div class="tuile" style="margin-top:8px;border-top:10px solid ${p[7]}"><h1>${p[1]}</h1><p>${p[2]}</p><p>Boutique de démonstration. L’artisan racontera ici son histoire, son atelier et ses savoir-faire.</p><a class="btn alt" href="#messages">Contacter l’artisan</a></div><h2>Ses créations</h2>${liste([i])}`},
+accueil:()=>`<section class="hero"><div><h1>Découvrez les créations qui racontent une histoire</h1><a class="btn" href="#explorer">Explorer les créations</a><a class="btn alt" href="#devenir">Ouvrir ma boutique</a></div><div class="arche" style="--c:#244B39">${svg('vase')}</div></section>
+<h2>Catégories</h2>${cats()}<h2>Produits populaires</h2>${liste([0,1,2,3])}<h2>Nouveautés</h2>${liste([4,5])}<h2>Artisans à découvrir</h2>${artisans()}
+<h2>Créations africaines</h2>${liste(ids(p=>p[3]=='Afrique'))}<h2>Créations européennes</h2>${liste(ids(p=>p[3]=='Europe'))}
+<h2>L’histoire derrière chaque création</h2><p class="tuile">Chaque boutique racontera qui fabrique, où, avec quelles matières et en combien de temps.</p>
+<h2>Avis des acheteurs</h2><p class="tuile">Les avis apparaîtront ici après les premiers achats vérifiés.</p>
+<h2>Newsletter</h2><input type="email" placeholder="Votre e-mail" aria-label="E-mail"> <button class="btn" data-n>S’inscrire</button><p id="msg" role="status"></p>`,
+explorer:()=>`<h2>Explorer</h2><div class="filtres"><select id="fc" aria-label="Catégorie">${opt(C,cat,'Toutes les catégories')}</select><select id="fp" aria-label="Pays">${opt(P.map(p=>p[2]),pays,'Tous les pays')}</select><select id="fa" aria-label="Artisan">${opt(P.map(p=>p[1]),art,'Tous les artisans')}</select><input id="fm" type="number" min="0" placeholder="Prix maximum (€)" value="${max}" aria-label="Prix maximum"></div><div id="res">${liste(ids(match))}</div>`,
+categories:()=>'<h2>Catégories</h2>'+cats(),
+artisans:()=>'<h2>Artisans</h2>'+artisans(),
+boutiques:()=>'<h2>Boutiques</h2>'+artisans(),
+favoris:()=>'<h2>Favoris</h2>'+liste([...fav]),
+panier:()=>`<h2>Panier</h2>${pan.length?pan.map(i=>`<p class="tuile">${P[i][0]} : ${P[i][4]} €</p>`).join('')+`<p><b>Total hors livraison : ${pan.reduce((s,i)=>s+P[i][4],0)} €</b></p><p>Le paiement arrivera avec Stripe en mode test (étape 6).</p>`:liste([])}`,
+messages:()=>'<h2>Messages</h2><p class="tuile">La messagerie avec les artisans s’ouvrira avec les comptes (étape 3).</p>',
+compte:()=>'<h2>Mon compte</h2><p class="tuile">La création de compte et la connexion arrivent à l’étape 3.</p>',
+devenir:()=>'<h2>Devenir artisan</h2><p class="tuile">Profil, vérification, boutique puis produits. L’inscription ouvrira à l’étape 3. Commission prévue : 8 %.</p>'};
+const route=()=>{const h=location.hash.slice(1).split('-')[0];return V[h]?h:'accueil'};
+const n=()=>{const i=+location.hash.split('-')[1];return P[i]?i:0};
+const liens=(a)=>a.map(([h,n])=>`<a href="#${h}" ${h==route()?'aria-current="page"':''}>${n}</a>`).join('');
+function rendre(){$('#vue').innerHTML=V[route()]();$('#haut').innerHTML=liens([['accueil','Accueil'],['explorer','Explorer'],['categories','Catégories'],['artisans','Artisans'],['boutiques','Boutiques'],['favoris','Favoris'],['messages','Messages'],['panier','Panier ('+pan.length+')'],['compte','Mon compte'],['devenir','Devenir artisan']]);$('#bas').innerHTML=liens([['accueil','Accueil'],['explorer','Explorer'],['favoris','Favoris'],['messages','Messages'],['compte','Profil']])}
+addEventListener('hashchange',()=>{rendre();scrollTo(0,0)});
+addEventListener('click',e=>{const t=e.target.closest('[data-f],[data-p],[data-c],[data-b],[data-n]');if(!t)return;const d=t.dataset;
+if('n'in d){$('#msg').textContent='Prototype : aucune adresse n’est enregistrée.';return}
+if('c'in d){cat=d.c;pays=art=max='';return}if(d.b){pan.push(+d.b);location.hash='panier';return}
+if(d.f){const i=+d.f;fav.has(i)?fav.delete(i):fav.add(i)}else pan.push(+d.p);rendre()});
+addEventListener('input',e=>{const t=e.target;if(t.id=='q'){if(route()!='explorer'){location.hash='explorer';return}}else if(t.id=='fc')cat=t.value;else if(t.id=='fp')pays=t.value;else if(t.id=='fa')art=t.value;else if(t.id=='fm')max=t.value;else return;$('#res').innerHTML=liste(ids(match))});
+rendre();
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db=supabase.createClient('https://nnudkaesebioywmrqtun.supabase.co','sb_publishable_ZTgBEAUKuuOe46fpwfNp-Q_MLtpj3fm');
+let user=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const champ=(n,l,t='text',r='required')=>`<input name="${n}" type="${t}" placeholder="${l}" aria-label="${l}" ${r} ${t=='number'?'min="0" step="'+(n=='price'?'0.01':'1')+'"':''}>`;
+const form=(id,c,b)=>`<form id="${id}" class="filtres" style="flex-direction:column;max-width:420px">${c}<button class="btn">${b}</button></form>`;
+let message='';
+const dire=m=>{message=m;const e=$('#etat');if(e)e.textContent=m};
+const etat=()=>`<p id="etat" role="status"><b>${esc(message)}</b></p>`;
+V.compte=()=>'<h2>Mon compte</h2>'+etat()+(user?`<p>Connecté : ${esc(user.email)}</p><a class="btn" href="#devenir">Ma boutique</a><button class="btn alt" id="sortir">Se déconnecter</button>`
+:'<h3>Créer un compte</h3>'+form('inscription',champ('email','E-mail','email')+champ('password','Mot de passe (8 caractères minimum)','password','required minlength="8"'),'Créer mon compte')+'<h3>Déjà inscrit</h3>'+form('connexion',champ('email','E-mail','email')+champ('password','Mot de passe','password'),'Se connecter'));
+V.devenir=()=>{setTimeout(boutiqueDB);return '<h2>Ma boutique</h2>'+etat()+'<div id="mb">Chargement…</div>'};
+async function boutiqueDB(){
+ const zone=()=>$('#mb');if(!zone())return;
+ if(!user){zone().innerHTML='<a class="btn" href="#compte">Se connecter d’abord</a>';return}
+ const {data:s,error}=await db.from('artisan_shops').select('*').eq('owner_id',user.id).maybeSingle();
+ if(error){zone().textContent='Erreur : '+error.message;return}
+ if(!s){zone().innerHTML=form('boutique',champ('name','Nom de la boutique')+champ('country','Pays')+champ('city','Ville')+champ('story','Votre histoire','text',''),'Créer ma boutique');return}
+ const [c,p]=await Promise.all([db.from('categories').select('*').order('id'),db.from('products').select('*').eq('shop_id',s.id)]);
+ if(!zone())return;
+ zone().innerHTML=`<h3>${esc(s.name)}</h3><p>${s.verified?'Boutique vérifiée':'En attente de vérification : vos produits ne sont pas encore publics.'}</p><h3>Ajouter un produit</h3>`+
+ form('produit',champ('name','Nom')+champ('price','Prix en €','number')+champ('stock','Stock','number')+champ('materials','Matériaux')+champ('description','Description')+`<select name="category_id" aria-label="Catégorie">${(c.data||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select>`,'Ajouter le produit')+
+ '<h3>Mes produits</h3>'+((p.data||[]).map(x=>`<p class="tuile">${esc(x.name)} : ${esc(x.price)} €</p>`).join('')||'<p>Aucun produit.</p>');
+ zone().dataset.shop=s.id}
+const ex=V.explorer;
+V.explorer=()=>{setTimeout(async()=>{const {data,error}=await db.from('products').select('name,price,description,artisan_shops(name)').eq('status','published');const z=$('#reel');if(z)z.innerHTML=error?'Chargement impossible.':data.map(x=>`<p class="tuile"><b>${esc(x.name)}</b> : ${esc(x.price)} €<br>${esc(x.artisan_shops?.name)}<br>${esc(x.description)}</p>`).join('')||'<p>Aucune création publiée pour le moment.</p>'});return '<h2>Créations des artisans</h2><div id="reel">Chargement…</div>'+ex()};
+addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),b=f.querySelector('button');b.disabled=true;let r;
+ if(f.id=='inscription')r=await db.auth.signUp({...d,options:{emailRedirectTo:location.origin}});
+ else if(f.id=='connexion')r=await db.auth.signInWithPassword(d);
+ else if(f.id=='boutique')r=await db.from('artisan_shops').insert({...d,owner_id:user.id});
+ else r=await db.from('products').insert({...d,shop_id:$('#mb').dataset.shop,status:'published'});
+ b.disabled=false;
+ if(r.error){dire('Échec : '+r.error.message);return}
+ dire(f.id=='inscription'?'Vérifiez vos e-mails pour confirmer le compte.':'C’est enregistré.');rendre()});
+addEventListener('click',e=>{if(e.target.id=='sortir'){message='';db.auth.signOut()}});
+db.auth.onAuthStateChange((_,s)=>{const u=s?.user||null;if(u?.id!==user?.id){user=u;rendre()}});
+rendre();
+</script>
+</body></html>
